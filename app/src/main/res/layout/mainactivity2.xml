@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:background="#F5F7F5">
+
+    <!-- Page Title -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Expense History"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:textColor="#246B45"
+        android:layout_marginTop="20dp" />
+
+    <!-- Subtitle -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Keep track of your spending"
+        android:textSize="14sp"
+        android:textColor="#777777"
+        android:layout_marginTop="5dp" />
+
+    <!-- Total Expenses -->
+    <TextView
+        android:id="@+id/tvHistoryTotal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Total Expenses: RM0.00"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="#246B45"
+        android:padding="15dp"
+        android:layout_marginTop="25dp"
+        android:background="#E2F0E5" />
+
+    <!-- Expense List -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Your Transactions"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="#222222"
+        android:layout_marginTop="25dp" />
+
+    <ListView
+        android:id="@+id/lvExpenses"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="#DDDDDD"
+        android:dividerHeight="1dp" />
+
+    <!-- Share Button -->
+    <Button
+        android:id="@+id/btnShare"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Share Spending Summary"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#246B45"
+        android:layout_marginTop="15dp" />
+
+    <!-- Back Button -->
+    <Button
+        android:id="@+id/btnBack"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Back to Dashboard"
+        android:layout_marginTop="8dp" />
+
+</LinearLayout>
