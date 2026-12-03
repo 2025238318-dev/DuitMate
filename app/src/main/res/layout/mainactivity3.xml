@@ -63,7 +63,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Student Name: YOUR NAME"
+            android:text="Student Name: NURIL AINA BINTI OTHMAN"
             android:textSize="15sp"
             android:textColor="#333333"
             android:layout_marginTop="12dp" />
@@ -71,7 +71,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Student Number: YOUR STUDENT ID"
+            android:text="Student Number: 2025238318"
             android:textSize="15sp"
             android:textColor="#333333"
             android:layout_marginTop="12dp" />
@@ -79,7 +79,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Group: YOUR GROUP"
+            android:text="Group: CS2703B2"
             android:textSize="15sp"
             android:textColor="#333333"
             android:layout_marginTop="12dp" />
@@ -87,7 +87,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Programme Code: YOUR PROGRAMME CODE"
+            android:text="Programme Code: CS270"
             android:textSize="15sp"
             android:textColor="#333333"
             android:layout_marginTop="12dp" />
