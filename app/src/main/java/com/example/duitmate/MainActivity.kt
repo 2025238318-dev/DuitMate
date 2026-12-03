@@ -1,5 +1,9 @@
 package com.example.duitmate
+
 import android.os.Bundle
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.os.Build
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Spinner
@@ -9,6 +13,13 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import android.content.Intent
 import android.widget.ProgressBar
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import android.provider.CalendarContract
+
 
 class MainActivity : AppCompatActivity() {
 
@@ -19,20 +30,83 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
         dbHelper = DatabaseHelper(this)
 
-        // Navigation buttons
+        val etSavingsGoal = findViewById<EditText>(R.id.etSavingsGoal)
+        val btnSaveSavings = findViewById<Button>(R.id.btnSaveSavings)
+        val tvSavingsGoal = findViewById<TextView>(R.id.tvSavingsGoal)
 
+        val savedGoal = dbHelper.getSavingsGoal()
+
+        if (savedGoal > 0) {
+            etSavingsGoal.setText(savedGoal.toString())
+            tvSavingsGoal.text = "Savings Target: RM%.2f".format(savedGoal)
+        }
+
+        btnSaveSavings.setOnClickListener {
+
+            val goalText = etSavingsGoal.text.toString()
+
+            if (goalText.isEmpty() || goalText.toDoubleOrNull() == null ||
+                goalText.toDouble() <= 0) {
+
+                Toast.makeText(
+                    this,
+                    "Please enter a valid savings target!",
+                    Toast.LENGTH_SHORT
+                ).show()
+
+            } else {
+
+                val goal = goalText.toDouble()
+
+                if (dbHelper.saveSavingsGoal(goal)) {
+
+                    tvSavingsGoal.text = "Savings Target: RM%.2f".format(goal)
+
+                    Toast.makeText(
+                        this,
+                        "Savings goal saved successfully!",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                }
+            }
+        }
+
+        val btnCalendarReminder =
+            findViewById<Button>(R.id.btnCalendarReminder)
+
+        btnCalendarReminder.setOnClickListener {
+            val intent = Intent(Intent.ACTION_INSERT)
+            intent.data = android.provider.CalendarContract.Events.CONTENT_URI
+            intent.putExtra(
+                CalendarContract.Events.TITLE,
+                "DuitMate - Monthly Budget Review"
+            )
+            intent.putExtra(
+                CalendarContract.Events.DESCRIPTION,
+                "Time to review your monthly expenses and remaining budget!"
+            )
+            intent.putExtra(
+                CalendarContract.Events.ALL_DAY,
+                true
+            )
+
+            startActivity(intent)
+        }
+
+        createNotificationChannel()
+
+
+        // Navigation buttons
         val btnHistory = findViewById<Button>(R.id.btnHistory)
 
         btnHistory.setOnClickListener {
-
             startActivity(Intent(this, HistoryActivity::class.java))
-
         }
 
         val btnAbout = findViewById<Button>(R.id.btnAbout)
 
         btnAbout.setOnClickListener {
-
             startActivity(Intent(this, AboutActivity::class.java))
         }
 
@@ -45,20 +119,33 @@ class MainActivity : AppCompatActivity() {
         val btnAddExpense = findViewById<Button>(R.id.btnAddExpense)
         val btnReset = findViewById<Button>(R.id.btnReset)
 
-        val tvTotalExpenses =
-            findViewById<TextView>(R.id.tvTotalExpenses)
+        val tvTotalExpenses = findViewById<TextView>(R.id.tvTotalExpenses)
+        val tvRemaining = findViewById<TextView>(R.id.tvRemaining)
+        val tvPercentage = findViewById<TextView>(R.id.tvPercentage)
+        val progressBudget = findViewById<ProgressBar>(R.id.progressBudget)
+        val tvWarning = findViewById<TextView>(R.id.tvWarning)
+        val tvExpenseBreakdown =
+            findViewById<TextView>(R.id.tvExpenseBreakdown)
+        // Update Expense Breakdown
+        fun updateExpenseBreakdown() {
 
-        val tvRemaining =
-            findViewById<TextView>(R.id.tvRemaining)
+            val breakdown = dbHelper.getExpensesByCategory()
 
-        val tvPercentage =
-            findViewById<TextView>(R.id.tvPercentage)
+            if (breakdown.isEmpty()) {
 
-        val progressBudget =
-            findViewById<ProgressBar>(R.id.progressBudget)
+                tvExpenseBreakdown.text = "No expenses recorded yet."
 
-        val tvWarning =
-            findViewById<TextView>(R.id.tvWarning)
+            } else {
+
+                val result = breakdown.entries.joinToString("\n\n") {
+                    "${it.key}: RM%.2f".format(it.value)
+                }
+
+                tvExpenseBreakdown.text = result
+            }
+        }
+        updateExpenseBreakdown()
+
 
         // Load saved data from SQLite
         val savedBudget = dbHelper.getBudget()
@@ -66,16 +153,14 @@ class MainActivity : AppCompatActivity() {
 
         if (savedBudget > 0) {
 
-            // Display saved budget
             etBudget.setText(savedBudget.toString())
 
-            // Calculate summary
             val remaining = savedBudget - savedTotal
             val percentage = (savedTotal / savedBudget) * 100
+
             progressBudget.progress =
                 percentage.toInt().coerceIn(0, 100)
 
-            // Display saved results
             tvTotalExpenses.text =
                 "Total Expenses: RM%.2f".format(savedTotal)
 
@@ -85,21 +170,21 @@ class MainActivity : AppCompatActivity() {
             tvPercentage.text =
                 "Budget Used: %.1f%%".format(percentage)
 
-            // Update warning status
             if (percentage >= 100) {
-
                 tvWarning.text = "Warning! You have exceeded your budget."
                 tvWarning.setTextColor(android.graphics.Color.RED)
 
             } else if (percentage >= 80) {
-
                 tvWarning.text = "Alert! You have used 80% of your budget."
-                tvWarning.setTextColor(android.graphics.Color.rgb(255, 152, 0))
+                tvWarning.setTextColor(
+                    android.graphics.Color.rgb(255, 152, 0)
+                )
 
             } else {
-
                 tvWarning.text = "Good job! You are within your budget."
-                tvWarning.setTextColor(android.graphics.Color.rgb(46, 125, 50))
+                tvWarning.setTextColor(
+                    android.graphics.Color.rgb(46, 125, 50)
+                )
             }
         }
 
@@ -154,10 +239,9 @@ class MainActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            // Get selected category
             val category = spCategory.selectedItem.toString()
 
-// Save budget into SQLite
+            // Save budget into SQLite
             val budgetSaved = dbHelper.saveBudget(budget)
 
             if (!budgetSaved) {
@@ -169,7 +253,7 @@ class MainActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-// Save expense into SQLite
+            // Save expense into SQLite
             val expenseSaved = dbHelper.insertExpense(
                 expenseName,
                 amount,
@@ -185,19 +269,18 @@ class MainActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-// Retrieve total expenses from SQLite
+            // Retrieve total expenses
             val totalExpenses = dbHelper.getTotalExpenses()
+            updateExpenseBreakdown()
 
-// Calculate remaining balance
+            // Calculate balance and percentage
             val remaining = budget - totalExpenses
-
-// Calculate spending percentage
             val percentage = (totalExpenses / budget) * 100
 
             progressBudget.progress =
                 percentage.toInt().coerceIn(0, 100)
 
-// Display results
+            // Display results
             tvTotalExpenses.text =
                 "Total Expenses: RM%.2f".format(totalExpenses)
 
@@ -207,31 +290,46 @@ class MainActivity : AppCompatActivity() {
             tvPercentage.text =
                 "Budget Used: %.1f%%".format(percentage)
 
-// Budget warning
+            // Budget warning
             if (percentage >= 100) {
-
                 tvWarning.text = "Warning! You have exceeded your budget."
                 tvWarning.setTextColor(android.graphics.Color.RED)
 
-            } else if (percentage >= 80) {
+                showNotification(
+                    "Budget Exceeded",
+                    "You have exceeded your monthly budget."
+                )
 
+            } else if (percentage >= 80) {
                 tvWarning.text = "Alert! You have used 80% of your budget."
-                tvWarning.setTextColor(android.graphics.Color.rgb(255, 152, 0))
+                tvWarning.setTextColor(
+                    android.graphics.Color.rgb(255, 152, 0)
+                )
+
+                showNotification(
+                    "Budget Alert",
+                    "You have used 80% of your monthly budget."
+                )
 
             } else {
-
                 tvWarning.text = "Good job! You are within your budget."
-                tvWarning.setTextColor(android.graphics.Color.rgb(46, 125, 50))
+                tvWarning.setTextColor(
+                    android.graphics.Color.rgb(46, 125, 50)
+                )
             }
 
-// Confirmation message
+            // Confirmation message
             Toast.makeText(
                 this,
                 "$expenseName saved successfully!",
                 Toast.LENGTH_SHORT
             ).show()
+            showNotification(
+                "Expense Added",
+                "$expenseName saved successfully!"
+            )
 
-// Clear expense inputs
+            // Clear expense inputs
             etExpenseName.text.clear()
             etAmount.text.clear()
         }
@@ -256,6 +354,9 @@ class MainActivity : AppCompatActivity() {
                     tvTotalExpenses.text = "Total Expenses: RM0.00"
                     tvRemaining.text = "Remaining Balance: RM0.00"
                     tvPercentage.text = "Budget Used: 0%"
+                    etSavingsGoal.text.clear()
+                    tvSavingsGoal.text = "Savings Target: RM0.00"
+                    tvExpenseBreakdown.text = "No expenses recorded yet."
                     progressBudget.progress = 0
                     tvWarning.text = "Your spending status will appear here."
 
@@ -284,8 +385,54 @@ class MainActivity : AppCompatActivity() {
             }
 
             builder.setNegativeButton("Cancel", null)
-
             builder.show()
         }
+    }
+
+    // Create notification channel
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+
+            val channel = NotificationChannel(
+                "duitmate_channel",
+                "DuitMate Notifications",
+                NotificationManager.IMPORTANCE_DEFAULT
+            )
+
+            channel.description =
+                "Notifications for DuitMate expenses"
+
+            val notificationManager =
+                getSystemService(NotificationManager::class.java)
+
+            notificationManager.createNotificationChannel(channel)
+        }
+    }
+
+    // Show notification
+    private fun showNotification(title: String, message: String) {
+
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+
+        val notification = NotificationCompat.Builder(
+            this,
+            "duitmate_channel"
+        )
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(title)
+            .setContentText(message)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .build()
+
+        NotificationManagerCompat.from(this)
+            .notify(1, notification)
     }
 }

@@ -11,21 +11,34 @@
         android:orientation="vertical"
         android:padding="20dp">
 
+
+        <!-- App Logo -->
+        <ImageView
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:src="@drawable/baseline_account_balance_wallet_24"
+            android:tint="#F5D77A"
+            android:contentDescription="DuitMate Wallet"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="8dp" />
+
         <!-- App Title -->
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="DuitMate"
             android:textSize="30sp"
             android:textStyle="bold"
-            android:textColor="#246B45" />
+            android:textColor="#246B45"
+            android:gravity="center" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Manage your money wisely!"
             android:textSize="14sp"
             android:textColor="#777777"
+            android:gravity="center"
             android:layout_marginTop="5dp" />
 
         <!-- Monthly Budget -->
@@ -100,8 +113,17 @@
             android:layout_height="wrap_content"
             android:text="Add Expense"
             android:textColor="#FFFFFF"
-            android:backgroundTint="#246B45"
+            android:backgroundTint="#D4AF6A"
             android:layout_marginTop="20dp" />
+
+        <Button
+            android:id="@+id/btnCalendarReminder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Set Calendar Reminder"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#246B45"
+            android:layout_marginTop="12dp" />
 
         <!-- Budget Summary Title -->
         <TextView
@@ -118,9 +140,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="18dp"
-            android:background="#EAF4ED"
-            android:layout_marginTop="12dp">
+            android:padding="20dp"
+            android:background="@drawable/bg_summary_card"
+            android:layout_marginTop="12dp"
+            android:elevation="4dp">
 
             <TextView
                 android:id="@+id/tvTotalExpenses"
@@ -172,6 +195,90 @@
 
         </LinearLayout>
 
+        <!-- Savings Goal Section -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Monthly Savings Goal"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="#246B45"
+            android:layout_marginTop="25dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp"
+            android:background="@drawable/bg_summary_card"
+            android:layout_marginTop="12dp"
+            android:elevation="4dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Set Your Monthly Savings Target (RM)"
+                android:textStyle="bold"
+                android:textColor="#333333" />
+
+            <EditText
+                android:id="@+id/etSavingsGoal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="e.g. 100"
+                android:inputType="numberDecimal"
+                android:padding="12dp" />
+
+            <Button
+                android:id="@+id/btnSaveSavings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Save Savings Goal"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#246B45"
+                android:layout_marginTop="10dp" />
+
+            <TextView
+                android:id="@+id/tvSavingsGoal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Savings Target: RM0.00"
+                android:textStyle="bold"
+                android:textColor="#246B45"
+                android:layout_marginTop="15dp" />
+
+        </LinearLayout>
+
+        <!-- Expense Breakdown -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Expense Breakdown"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="#246B45"
+            android:layout_marginTop="25dp" />
+
+        <LinearLayout
+            android:id="@+id/layoutExpenseBreakdown"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp"
+            android:background="@drawable/bg_summary_card"
+            android:layout_marginTop="12dp"
+            android:elevation="4dp">
+
+            <TextView
+                android:id="@+id/tvExpenseBreakdown"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="No expenses recorded yet."
+                android:textSize="15sp"
+                android:textColor="#333333" />
+
+        </LinearLayout>
+
         <!-- Reset Button -->
         <Button
             android:id="@+id/btnReset"
@@ -188,6 +295,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Expense History"
+            android:backgroundTint="#246B45"
+            android:textColor="#FFFFFF"
             android:layout_marginTop="20dp" />
 
         <Button
@@ -195,6 +304,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="About DuitMate"
+            android:backgroundTint="#246B45"
+            android:textColor="#FFFFFF"
             android:layout_marginTop="8dp" />
 
     </LinearLayout>

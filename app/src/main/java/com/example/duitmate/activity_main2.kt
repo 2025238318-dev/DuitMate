@@ -13,9 +13,11 @@ class DatabaseHelper(context: Context) :
 
     companion object {
         private const val DATABASE_NAME = "DuitMate.db"
-        private const val DATABASE_VERSION = 1
+        private const val DATABASE_VERSION = 2
         private const val TABLE_BUDGET = "Budget"
         private const val TABLE_EXPENSES = "Expenses"
+
+        private const val TABLE_SAVINGS = "SavingGoal"
     }
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -28,6 +30,15 @@ class DatabaseHelper(context: Context) :
         """.trimIndent()
 
         db.execSQL(createBudgetTable)
+
+        val createSavingsTable = """
+    CREATE TABLE $TABLE_SAVINGS (
+        id INTEGER PRIMARY KEY,
+        savings_target REAL NOT NULL
+    )
+""".trimIndent()
+
+        db.execSQL(createSavingsTable)
 
         val createExpensesTable = """
             CREATE TABLE $TABLE_EXPENSES (
@@ -47,7 +58,14 @@ class DatabaseHelper(context: Context) :
         oldVersion: Int,
         newVersion: Int
     ) {
-        // Future database upgrades
+        if (oldVersion < 2) {
+            db.execSQL("""
+            CREATE TABLE $TABLE_SAVINGS (
+                id INTEGER PRIMARY KEY,
+                savings_target REAL NOT NULL
+            )
+        """.trimIndent())
+        }
     }
 
     // Save monthly budget
@@ -179,6 +197,65 @@ class DatabaseHelper(context: Context) :
         return expenseList
     }
 
+    // Save monthly savings goal
+    fun saveSavingsGoal(target: Double): Boolean {
+
+        val db = writableDatabase
+        val values = ContentValues()
+
+        values.put("id", 1)
+        values.put("savings_target", target)
+
+        val result = db.insertWithOnConflict(
+            TABLE_SAVINGS,
+            null,
+            values,
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+
+        return result != -1L
+    }
+
+    // Get saved savings goal
+    fun getSavingsGoal(): Double {
+
+        val db = readableDatabase
+
+        val cursor = db.rawQuery(
+            "SELECT savings_target FROM $TABLE_SAVINGS WHERE id = 1",
+            null
+        )
+
+        var target = 0.0
+
+        if (cursor.moveToFirst()) {
+            target = cursor.getDouble(0)
+        }
+
+        cursor.close()
+
+        return target
+    }
+    fun getExpensesByCategory(): Map<String, Double> {
+        val db = readableDatabase
+        val result = mutableMapOf<String, Double>()
+
+        val cursor = db.rawQuery(
+            "SELECT category, SUM(amount) FROM Expenses GROUP BY category",
+            null
+        )
+
+        if (cursor.moveToFirst()) {
+            do {
+                val category = cursor.getString(0)
+                val total = cursor.getDouble(1)
+                result[category] = total
+            } while (cursor.moveToNext())
+        }
+
+        cursor.close()
+        return result
+    }
     // Reset all budget and expense records
     fun resetAllData(): Boolean {
 
@@ -188,6 +265,7 @@ class DatabaseHelper(context: Context) :
 
             db.delete(TABLE_EXPENSES, null, null)
             db.delete(TABLE_BUDGET, null, null)
+            db.delete(TABLE_SAVINGS, null, null)
 
             true
 

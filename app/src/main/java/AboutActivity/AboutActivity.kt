@@ -18,7 +18,7 @@ package com.example.duitmate
             val btnBack = findViewById<Button>(R.id.btnBackAbout)
 
             tvGithub.setOnClickListener {
-                val githubUrl = "https://github.com/2025238318-dev/DuitMate"
+                val githubUrl = "https://github.com/"
                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(githubUrl))
                 startActivity(intent)
             }
