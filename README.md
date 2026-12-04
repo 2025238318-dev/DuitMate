@@ -57,13 +57,14 @@ DuitMate – Manage Your Money Wisely!
 ## Screenshots
 
 ### Home Screen
-
+![homepage.jpg](screenshot/homepage.jpg)
 ### Dashboard
-
+![dashboard.jpg](screenshot/dashboard.jpg)
+![dashboard(cont).jpg](screenshot/dashboard%28cont%29.jpg)
 ### Expense History
-
+![expense history.jpg](screenshot/expense%20history.jpg)
 ### About DuitMate
-
+![about duitmate.jpg](screenshot/about%20duitmate.jpg)
 ## Known Limitations
 
 - The application stores data locally using SQLite.
