@@ -15,6 +15,10 @@ Features
 * Reset Data: Clear saved budget and expense records.
 * Share Feature: Share expense information using Android’s sharing function.
 * About Page: Display application information.
+* Monthly Savings Goal: Set and save a monthly savings target.
+* Expense Breakdown: View total expenses grouped by category.
+* Calendar Reminder: Create a monthly budget review reminder in the device calendar.
+* Notifications: Receive notifications when an expense is added or the budget reaches alert limits.
 
 Technologies Used
 
@@ -49,3 +53,20 @@ Developed as part of the ICT602 Android Application Development assignment.
 ⸻
 
 DuitMate – Manage Your Money Wisely!
+
+## Screenshots
+
+### Home Screen
+
+### Dashboard
+
+### Expense History
+
+### About DuitMate
+
+## Known Limitations
+
+- The application stores data locally using SQLite.
+- Data is stored on the device and is not synchronized across devices.
+- Calendar reminders require a calendar application on the device.
+- Notifications depend on device notification permissions.
